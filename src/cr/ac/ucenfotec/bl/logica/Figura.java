@@ -5,10 +5,20 @@ import java.util.Objects;
 // Clase padre de todas las figuras planas
 public abstract class Figura implements Forma {
 
+    private int id;
     private String nombre;
 
     public Figura(String nombre) {
         this.nombre = nombre;
+    }
+
+    // Identificador del registro (lo asigna el DAO al guardar)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -22,7 +32,7 @@ public abstract class Figura implements Forma {
     // Imprime los datos de la figura con su perimetro y su area
     @Override
     public void imprimirInformacion() {
-        System.out.println(toString());
+        System.out.println("ID " + id + ": " + toString());
         System.out.println("   Perimetro: " + String.format("%.2f", calcularPerimetro()));
         System.out.println("   Area: " + String.format("%.2f", calcularArea()));
     }

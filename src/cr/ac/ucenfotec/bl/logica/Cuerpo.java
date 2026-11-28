@@ -5,10 +5,20 @@ import java.util.Objects;
 // Clase padre de todos los cuerpos solidos
 public abstract class Cuerpo implements Forma {
 
+    private int id;
     private String nombre;
 
     public Cuerpo(String nombre) {
         this.nombre = nombre;
+    }
+
+    // Identificador del registro (lo asigna el DAO al guardar)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -25,7 +35,7 @@ public abstract class Cuerpo implements Forma {
     // Imprime los datos del cuerpo con su perimetro, area y volumen
     @Override
     public void imprimirInformacion() {
-        System.out.println(toString());
+        System.out.println("ID " + id + ": " + toString());
         System.out.println("   Perimetro: " + String.format("%.2f", calcularPerimetro()));
         System.out.println("   Area: " + String.format("%.2f", calcularArea()));
         System.out.println("   Volumen: " + String.format("%.2f", calcularVolumen()));

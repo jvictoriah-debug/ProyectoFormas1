@@ -41,6 +41,58 @@ public class Coleccion {
         cuerpos.add(cuerpo);
     }
 
+    // Busca la figura con el id indicado. Devuelve null si no existe
+    public Figura buscarFigura(int id) {
+        for (Figura f : figuras) {
+            if (f.getId() == id) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    // Busca el cuerpo con el id indicado. Devuelve null si no existe
+    public Cuerpo buscarCuerpo(int id) {
+        for (Cuerpo c : cuerpos) {
+            if (c.getId() == id) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // Cambia la figura que tiene el mismo id que la nueva. Devuelve true si la encontro
+    public boolean reemplazarFigura(Figura nueva) {
+        for (int i = 0; i < figuras.size(); i++) {
+            if (figuras.get(i).getId() == nueva.getId()) {
+                figuras.set(i, nueva);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Cambia el cuerpo que tiene el mismo id que el nuevo. Devuelve true si lo encontro
+    public boolean reemplazarCuerpo(Cuerpo nuevo) {
+        for (int i = 0; i < cuerpos.size(); i++) {
+            if (cuerpos.get(i).getId() == nuevo.getId()) {
+                cuerpos.set(i, nuevo);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Quita la figura con el id indicado. Devuelve true si la encontro
+    public boolean eliminarFigura(int id) {
+        return figuras.removeIf(f -> f.getId() == id);
+    }
+
+    // Quita el cuerpo con el id indicado. Devuelve true si lo encontro
+    public boolean eliminarCuerpo(int id) {
+        return cuerpos.removeIf(c -> c.getId() == id);
+    }
+
     // Borra todas las figuras y cuerpos para empezar una consulta nueva
     public void limpiar() {
         figuras.clear();

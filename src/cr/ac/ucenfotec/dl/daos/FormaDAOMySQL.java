@@ -48,43 +48,80 @@ public class FormaDAOMySQL implements FormaDAO {
         }
     }
 
+    // Devuelve el tipo de la figura como se guarda en la tabla
+    private String tipoFigura(Figura figura) {
+        if (figura instanceof Cuadrado) return "Cuadrado";
+        if (figura instanceof Rectangulo) return "Rectangulo";
+        if (figura instanceof Circulo) return "Circulo";
+        if (figura instanceof Rombo) return "Rombo";
+        if (figura instanceof Triangulo) return "Triangulo";
+        return "";
+    }
+
+    // Devuelve las 3 medidas de la figura (las que no usa quedan en 0)
+    private double[] medidasFigura(Figura figura) {
+        double[] m = new double[3];
+        if (figura instanceof Cuadrado) {
+            m[0] = ((Cuadrado) figura).getLado();
+        } else if (figura instanceof Rectangulo) {
+            m[0] = ((Rectangulo) figura).getBase();
+            m[1] = ((Rectangulo) figura).getAltura();
+        } else if (figura instanceof Circulo) {
+            m[0] = ((Circulo) figura).getRadio();
+        } else if (figura instanceof Rombo) {
+            m[0] = ((Rombo) figura).getDiagonalMayor();
+            m[1] = ((Rombo) figura).getDiagonalMenor();
+        } else if (figura instanceof Triangulo) {
+            m[0] = ((Triangulo) figura).getLadoA();
+            m[1] = ((Triangulo) figura).getLadoB();
+            m[2] = ((Triangulo) figura).getLadoC();
+        }
+        return m;
+    }
+
+    // Devuelve el tipo del cuerpo como se guarda en la tabla
+    private String tipoCuerpo(Cuerpo cuerpo) {
+        if (cuerpo instanceof Cubo) return "Cubo";
+        if (cuerpo instanceof Cilindro) return "Cilindro";
+        if (cuerpo instanceof Tetraedro) return "Tetraedro";
+        if (cuerpo instanceof Esfera) return "Esfera";
+        return "";
+    }
+
+    // Devuelve las 2 medidas del cuerpo (las que no usa quedan en 0)
+    private double[] medidasCuerpo(Cuerpo cuerpo) {
+        double[] m = new double[2];
+        if (cuerpo instanceof Cubo) {
+            m[0] = ((Cubo) cuerpo).getArista();
+        } else if (cuerpo instanceof Cilindro) {
+            m[0] = ((Cilindro) cuerpo).getRadio();
+            m[1] = ((Cilindro) cuerpo).getAltura();
+        } else if (cuerpo instanceof Tetraedro) {
+            m[0] = ((Tetraedro) cuerpo).getArista();
+        } else if (cuerpo instanceof Esfera) {
+            m[0] = ((Esfera) cuerpo).getRadio();
+        }
+        return m;
+    }
+
     @Override
     public void guardarFigura(Figura figura) {
-        String tipo = "";
-        double m1 = 0;
-        double m2 = 0;
-        double m3 = 0;
-
-        if (figura instanceof Cuadrado) {
-            tipo = "Cuadrado";
-            m1 = ((Cuadrado) figura).getLado();
-        } else if (figura instanceof Rectangulo) {
-            tipo = "Rectangulo";
-            m1 = ((Rectangulo) figura).getBase();
-            m2 = ((Rectangulo) figura).getAltura();
-        } else if (figura instanceof Circulo) {
-            tipo = "Circulo";
-            m1 = ((Circulo) figura).getRadio();
-        } else if (figura instanceof Rombo) {
-            tipo = "Rombo";
-            m1 = ((Rombo) figura).getDiagonalMayor();
-            m2 = ((Rombo) figura).getDiagonalMenor();
-        } else if (figura instanceof Triangulo) {
-            tipo = "Triangulo";
-            m1 = ((Triangulo) figura).getLadoA();
-            m2 = ((Triangulo) figura).getLadoB();
-            m3 = ((Triangulo) figura).getLadoC();
-        }
-
+        double[] m = medidasFigura(figura);
         try {
             Connection con = getConexion();
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO figuras (tipo, medida1, medida2, medida3) VALUES (?, ?, ?, ?)");
-            ps.setString(1, tipo);
-            ps.setDouble(2, m1);
-            ps.setDouble(3, m2);
-            ps.setDouble(4, m3);
+                    "INSERT INTO figuras (tipo, medida1, medida2, medida3) VALUES (?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, tipoFigura(figura));
+            ps.setDouble(2, m[0]);
+            ps.setDouble(3, m[1]);
+            ps.setDouble(4, m[2]);
             ps.executeUpdate();
+            ResultSet claves = ps.getGeneratedKeys();
+            if (claves.next()) {
+                figura.setId(claves.getInt(1));
+            }
+            claves.close();
             ps.close();
             con.close();
         } catch (SQLException e) {
@@ -94,37 +131,64 @@ public class FormaDAOMySQL implements FormaDAO {
 
     @Override
     public void guardarCuerpo(Cuerpo cuerpo) {
-        String tipo = "";
-        double m1 = 0;
-        double m2 = 0;
-
-        if (cuerpo instanceof Cubo) {
-            tipo = "Cubo";
-            m1 = ((Cubo) cuerpo).getArista();
-        } else if (cuerpo instanceof Cilindro) {
-            tipo = "Cilindro";
-            m1 = ((Cilindro) cuerpo).getRadio();
-            m2 = ((Cilindro) cuerpo).getAltura();
-        } else if (cuerpo instanceof Tetraedro) {
-            tipo = "Tetraedro";
-            m1 = ((Tetraedro) cuerpo).getArista();
-        } else if (cuerpo instanceof Esfera) {
-            tipo = "Esfera";
-            m1 = ((Esfera) cuerpo).getRadio();
-        }
-
+        double[] m = medidasCuerpo(cuerpo);
         try {
             Connection con = getConexion();
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO cuerpos (tipo, medida1, medida2) VALUES (?, ?, ?)");
-            ps.setString(1, tipo);
-            ps.setDouble(2, m1);
-            ps.setDouble(3, m2);
+                    "INSERT INTO cuerpos (tipo, medida1, medida2) VALUES (?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, tipoCuerpo(cuerpo));
+            ps.setDouble(2, m[0]);
+            ps.setDouble(3, m[1]);
             ps.executeUpdate();
+            ResultSet claves = ps.getGeneratedKeys();
+            if (claves.next()) {
+                cuerpo.setId(claves.getInt(1));
+            }
+            claves.close();
             ps.close();
             con.close();
         } catch (SQLException e) {
             System.out.println("Error al guardar el cuerpo: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void actualizarFigura(Figura figura) {
+        double[] m = medidasFigura(figura);
+        try {
+            Connection con = getConexion();
+            PreparedStatement ps = con.prepareStatement(
+                    "UPDATE figuras SET tipo = ?, medida1 = ?, medida2 = ?, medida3 = ? WHERE id = ?");
+            ps.setString(1, tipoFigura(figura));
+            ps.setDouble(2, m[0]);
+            ps.setDouble(3, m[1]);
+            ps.setDouble(4, m[2]);
+            ps.setInt(5, figura.getId());
+            ps.executeUpdate();
+            ps.close();
+            con.close();
+        } catch (SQLException e) {
+            System.out.println("Error al actualizar la figura: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void actualizarCuerpo(Cuerpo cuerpo) {
+        double[] m = medidasCuerpo(cuerpo);
+        try {
+            Connection con = getConexion();
+            PreparedStatement ps = con.prepareStatement(
+                    "UPDATE cuerpos SET tipo = ?, medida1 = ?, medida2 = ? WHERE id = ?");
+            ps.setString(1, tipoCuerpo(cuerpo));
+            ps.setDouble(2, m[0]);
+            ps.setDouble(3, m[1]);
+            ps.setInt(4, cuerpo.getId());
+            ps.executeUpdate();
+            ps.close();
+            con.close();
+        } catch (SQLException e) {
+            System.out.println("Error al actualizar el cuerpo: " + e.getMessage());
         }
     }
 
@@ -140,17 +204,22 @@ public class FormaDAOMySQL implements FormaDAO {
                 double m1 = rs.getDouble("medida1");
                 double m2 = rs.getDouble("medida2");
                 double m3 = rs.getDouble("medida3");
+                Figura figura = null;
 
                 if (tipo.equals("Circulo")) {
-                    lista.add(new Circulo(m1));
+                    figura = new Circulo(m1);
                 } else if (tipo.equals("Rectangulo")) {
-                    lista.add(new Rectangulo(m1, m2));
+                    figura = new Rectangulo(m1, m2);
                 } else if (tipo.equals("Cuadrado")) {
-                    lista.add(new Cuadrado(m1));
+                    figura = new Cuadrado(m1);
                 } else if (tipo.equals("Rombo")) {
-                    lista.add(new Rombo(m1, m2));
+                    figura = new Rombo(m1, m2);
                 } else if (tipo.equals("Triangulo")) {
-                    lista.add(Triangulo.crearTriangulo(m1, m2, m3));
+                    figura = Triangulo.crearTriangulo(m1, m2, m3);
+                }
+                if (figura != null) {
+                    figura.setId(rs.getInt("id"));
+                    lista.add(figura);
                 }
             }
             rs.close();
@@ -173,15 +242,20 @@ public class FormaDAOMySQL implements FormaDAO {
                 String tipo = rs.getString("tipo");
                 double m1 = rs.getDouble("medida1");
                 double m2 = rs.getDouble("medida2");
+                Cuerpo cuerpo = null;
 
                 if (tipo.equals("Cubo")) {
-                    lista.add(new Cubo(new Cuadrado(m1)));
+                    cuerpo = new Cubo(new Cuadrado(m1));
                 } else if (tipo.equals("Cilindro")) {
-                    lista.add(new Cilindro(new Circulo(m1), m2));
+                    cuerpo = new Cilindro(new Circulo(m1), m2);
                 } else if (tipo.equals("Tetraedro")) {
-                    lista.add(new Tetraedro(new Equilatero(m1)));
+                    cuerpo = new Tetraedro(new Equilatero(m1));
                 } else if (tipo.equals("Esfera")) {
-                    lista.add(new Esfera(m1));
+                    cuerpo = new Esfera(m1);
+                }
+                if (cuerpo != null) {
+                    cuerpo.setId(rs.getInt("id"));
+                    lista.add(cuerpo);
                 }
             }
             rs.close();
@@ -191,6 +265,32 @@ public class FormaDAOMySQL implements FormaDAO {
             System.out.println("Error al leer los cuerpos: " + e.getMessage());
         }
         return lista;
+    }
+
+    @Override
+    public boolean eliminarFigura(int id) {
+        return eliminarPorId("figuras", id);
+    }
+
+    @Override
+    public boolean eliminarCuerpo(int id) {
+        return eliminarPorId("cuerpos", id);
+    }
+
+    // Borra un registro de la tabla indicada segun su id
+    private boolean eliminarPorId(String tabla, int id) {
+        try {
+            Connection con = getConexion();
+            PreparedStatement ps = con.prepareStatement("DELETE FROM " + tabla + " WHERE id = ?");
+            ps.setInt(1, id);
+            int filas = ps.executeUpdate();
+            ps.close();
+            con.close();
+            return filas > 0;
+        } catch (SQLException e) {
+            System.out.println("Error al eliminar el registro: " + e.getMessage());
+            return false;
+        }
     }
 
     // Borra todos los registros de las dos tablas

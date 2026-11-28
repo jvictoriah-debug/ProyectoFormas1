@@ -21,6 +21,10 @@ public class Menu {
         opciones.add(new OpcionAgregarCuerpo(controlador, scanner));
         opciones.add(new OpcionListarFiguras(controlador, scanner));
         opciones.add(new OpcionListarCuerpos(controlador, scanner));
+        opciones.add(new OpcionModificarFigura(controlador, scanner));
+        opciones.add(new OpcionModificarCuerpo(controlador, scanner));
+        opciones.add(new OpcionEliminarFigura(controlador, scanner));
+        opciones.add(new OpcionEliminarCuerpo(controlador, scanner));
         opciones.add(new OpcionAreaTotal(controlador, scanner));
         opciones.add(new OpcionPerimetroTotal(controlador, scanner));
         opciones.add(new OpcionVolumenTotal(controlador, scanner));
